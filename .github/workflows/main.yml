@@ -6,7 +6,7 @@ on:
     branches: [main]
 
 env:
-  EWDK_ISO_URL: "PASTE_THE_REAL_EWDK_22621.5193_ISO_URL_HERE"
+  EWDK_ISO_URL: "https://go.microsoft.com/fwlink/?linkid=2249942"
 
 jobs:
   build:
