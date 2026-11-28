@@ -1,0 +1,81 @@
+; goyawifi.inf
+; NDIS miniport install file for the Marvell SD8777 WiFi/BT chip
+; on the Samsung Galaxy Tab 3 Lite SM-T110 (Windows RT 8.0, ARM32)
+;
+; Build with WDK 8.0/8.1 + Visual Studio 2012/2013 (ARM target).
+; Test-sign with your own GoyaTestCert.cer, like the other goya*.sys
+; drivers in the kit (testsigning on, import-testcert.ps1).
+
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = Net
+ClassGUID   = {4d36e972-e325-11ce-bfc1-08002be10318}
+Provider    = %ProviderString%
+CatalogFile = goyawifi.cat
+DriverVer   = 11/28/2026,1.0.0.0
+
+[Manufacturer]
+%ManufacturerName% = Goya, NTarm
+
+[Goya.NTarm]
+; Match string must mirror the SDIO vendor/device ID found in sd8777.h:
+; VEN_02DF (Marvell) & DEV_9131 (SD8777 WLAN function)
+%GoyaWifi.DeviceDesc% = GoyaWifi.ndi, SDIO\VEN_02DF&DEV_9131
+
+[GoyaWifi.ndi]
+Characteristics = 0x84   ; NCF_PHYSICAL | NCF_HAS_UI
+BusType         = 15     ; SD bus (same convention used by other SDIO NDIS samples)
+*IfType         = 71     ; IF_TYPE_IEEE80211
+*MediaType      = 0      ; NdisMedium802_3 (NDIS exposes 802.11 as 802.3 to the OS)
+*PhysicalMediaType = 9   ; NdisPhysicalMediumNative802_11
+AddReg          = GoyaWifi.Reg
+CopyFiles       = GoyaWifi.CopyFiles.Driver, GoyaWifi.CopyFiles.Firmware
+
+[GoyaWifi.ndi.Services]
+AddService = goyawifi, 2, GoyaWifi.Service, GoyaWifi.EventLog
+
+[GoyaWifi.Service]
+DisplayName    = %GoyaWifi.Service.DispName%
+ServiceType    = 1               ; SERVICE_KERNEL_DRIVER
+StartType      = 3               ; SERVICE_DEMAND_START
+ErrorControl   = 1               ; SERVICE_ERROR_NORMAL
+ServiceBinary  = %12%\goyawifi.sys
+LoadOrderGroup = NDIS
+
+[GoyaWifi.EventLog]
+AddReg = GoyaWifi.AddEventLog.Reg
+
+[GoyaWifi.AddEventLog.Reg]
+HKR,, EventMessageFile, 0x00020000, "%%SystemRoot%%\System32\netevent.dll"
+HKR,, TypesSupported,   0x00010001, 7
+
+[GoyaWifi.Reg]
+HKR, Ndi,                  Service,       0, "goyawifi"
+HKR, Ndi\Interfaces,        UpperRange,    0, "ndis5"
+HKR, Ndi\Interfaces,        LowerRange,    0, "ndis5"
+HKR,, FirmwareFile,         0, "sd8777_uapsta.bin"
+HKR,, BusType,              0x00010001, 15
+
+[GoyaWifi.CopyFiles.Driver]
+goyawifi.sys
+
+[GoyaWifi.CopyFiles.Firmware]
+sd8777_uapsta.bin,,,0x00000010  ; COPYFLG_NO_VERSION_DIALOG - binary firmware blob, not versioned
+
+[SourceDisksNames]
+1 = %DiskName%
+
+[SourceDisksFiles]
+goyawifi.sys        = 1
+sd8777_uapsta.bin    = 1
+
+[DestinationDirs]
+GoyaWifi.CopyFiles.Driver   = 12 ; %SystemRoot%\System32\drivers
+GoyaWifi.CopyFiles.Firmware = 12 ; alongside the .sys; driver resolves path itself
+
+[Strings]
+ProviderString          = "goya-kit"
+ManufacturerName        = "Goya Project"
+DiskName                = "GoyaWifi Driver Disk"
+GoyaWifi.DeviceDesc      = "Marvell SD8777 Wireless Adapter (Goya)"
+GoyaWifi.Service.DispName = "GoyaWifi NDIS Miniport"
