@@ -31,7 +31,7 @@
   <ItemDefinitionGroup>
     <ClCompile>
       <AdditionalIncludeDirectories>.;$(ExtraIncludeDirs);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>_ARM_;ARM;_WIN32_WINNT=0x0602;WINNT=1;NTDDI_VERSION=0x06020000;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+     <PreprocessorDefinitions>_ARM_;ARM;_WIN32_WINNT=0x0602;WINNT=1;NTDDI_VERSION=0x06020000;NDIS630_MINIPORT=1;NDIS_MINIPORT_DRIVER=1;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <Link>
       <AdditionalDependencies>ndis.lib;%(AdditionalDependencies)</AdditionalDependencies>
