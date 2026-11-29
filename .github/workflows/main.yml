@@ -33,7 +33,8 @@ jobs:
           for /f "delims=" %%i in ('dir /s /b "%EWDK_DRIVE%\MSBuild.exe" 2^>nul') do set MSBUILD_EXE=%%i
           echo Found MSBuild at: %MSBUILD_EXE%
           cd /d "%GITHUB_WORKSPACE%"
-          "%MSBUILD_EXE%" goyawifi.vcxproj /p:Configuration=Release /p:Platform=ARM /p:VCTargetsPath="%EWDK_DRIVE%\Program Files\Microsoft Visual Studio\2022\BuildTools\MSBuild\Microsoft\VC\v170\\" /p:VCInstallDir="%EWDK_DRIVE%\Program Files\Microsoft Visual Studio\2022\BuildTools\VC\\" /p:VCToolsInstallDir="%EWDK_DRIVE%\Program Files\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.31.31103\\"
+          "%MSBUILD_EXE%" goyawifi.vcxproj /p:Configuration=Release /p:Platform=ARM /p:VCTargetsPath="%EWDK_DRIVE%\Program Files\Microsoft Visual Studio\2022\BuildTools\MSBuild\Microsoft\VC\v170\\" /p:VCInstallDir="%EWDK_DRIVE%\Program Files\Microsoft Visual Studio\2022\BuildTools\VC\\" /p:VCToolsInstallDir="%EWDK_DRIVE%\Program Files\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.31.31103\\" /p:WindowsSdkDir="%EWDK_DRIVE%\Program Files (x86)\Windows Kits\10\\"
+          dir /s *.sys
 
       - name: Generate test certificate
         shell: pwsh
