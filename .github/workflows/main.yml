@@ -25,3 +25,40 @@ jobs:
           $mount = Mount-DiskImage -ImagePath (Resolve-Path ewdk.iso) -PassThru
           $drive = ($mount | Get-Volume).DriveLetter
           echo "EWDK_DRIVE=$($drive):" >> $env:GITHUB_ENV
+
+      - name: Build goyawifi.sys (ARM)
+        shell: cmd
+        run: |
+          call "%EWDK_DRIVE%\LaunchBuildEnv.cmd"
+          cd /d "%GITHUB_WORKSPACE%"
+          msbuild goyawifi.vcxproj /p:Configuration=Release /p:Platform=ARM
+          dir /s *.sys
+
+      - name: Generate test certificate
+        shell: pwsh
+        run: |
+          $cert = New-SelfSignedCertificate -Type Custom -Subject "CN=Goya Test Signing (goyawifi, not trusted)" `
+            -KeyUsage DigitalSignature -FriendlyName "GoyaTestCert" `
+            -CertStoreLocation Cert:\CurrentUser\My `
+            -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3","2.5.29.19={text}")
+          $pwd = ConvertTo-SecureString -String "goyatest" -Force -AsPlainText
+          Export-PfxCertificate -Cert $cert -FilePath GoyaTestCert.pfx -Password $pwd
+          Export-Certificate -Cert $cert -FilePath GoyaTestCert.cer
+
+      - name: Generate and sign .cat
+        shell: cmd
+        run: |
+          call "%EWDK_DRIVE%\LaunchBuildEnv.cmd"
+          cd /d "%GITHUB_WORKSPACE%"
+          inf2cat /driver:. /os:10_X86,10_ARM /verbose
+          signtool sign /f GoyaTestCert.pfx /p goyatest /fd SHA256 goyawifi.cat
+
+      - name: Upload driver artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: goyawifi-driver
+          path: |
+            **/*.sys
+            **/*.cat
+            GoyaTestCert.cer
+            goyawifi.inf
