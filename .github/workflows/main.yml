@@ -30,9 +30,10 @@ jobs:
         shell: cmd
         run: |
           call "%EWDK_DRIVE%\LaunchBuildEnv.cmd"
-          call SetupVSEnv
+          for /f "delims=" %%i in ('dir /s /b "%EWDK_DRIVE%\MSBuild.exe" 2^>nul') do set MSBUILD_EXE=%%i
+          echo Found MSBuild at: %MSBUILD_EXE%
           cd /d "%GITHUB_WORKSPACE%"
-          msbuild goyawifi.vcxproj /p:Configuration=Release /p:Platform=ARM
+          "%MSBUILD_EXE%" goyawifi.vcxproj /p:Configuration=Release /p:Platform=ARM
           dir /s *.sys
 
       - name: Generate test certificate
@@ -50,9 +51,11 @@ jobs:
         shell: cmd
         run: |
           call "%EWDK_DRIVE%\LaunchBuildEnv.cmd"
+          for /f "delims=" %%i in ('dir /s /b "%EWDK_DRIVE%\inf2cat.exe" 2^>nul') do set INF2CAT_EXE=%%i
+          for /f "delims=" %%i in ('dir /s /b "%EWDK_DRIVE%\signtool.exe" 2^>nul') do set SIGNTOOL_EXE=%%i
           cd /d "%GITHUB_WORKSPACE%"
-          inf2cat /driver:. /os:10_X86,10_ARM /verbose
-          signtool sign /f GoyaTestCert.pfx /p goyatest /fd SHA256 goyawifi.cat
+          "%INF2CAT_EXE%" /driver:. /os:10_X86,10_ARM /verbose
+          "%SIGNTOOL_EXE%" sign /f GoyaTestCert.pfx /p goyatest /fd SHA256 goyawifi.cat
 
       - name: Upload driver artifacts
         uses: actions/upload-artifact@v4
