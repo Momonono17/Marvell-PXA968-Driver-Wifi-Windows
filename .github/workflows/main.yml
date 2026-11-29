@@ -24,4 +24,4 @@ jobs:
         run: |
           $mount = Mount-DiskImage -ImagePath (Resolve-Path ewdk.iso) -PassThru
           $drive = ($mount | Get-Volume).DriveLetter
-          echo "EWDK_DRIVE=${drive}:" >>
+          echo "EWDK_DRIVE=$($drive):" >> $env:GITHUB_ENV
