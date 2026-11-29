@@ -47,7 +47,7 @@ jobs:
           Export-PfxCertificate -Cert $cert -FilePath GoyaTestCert.pfx -Password $pwd
           Export-Certificate -Cert $cert -FilePath GoyaTestCert.cer
 
-     - name: Generate and sign .cat
+      - name: Generate and sign .cat
         shell: cmd
         run: |
           call "%EWDK_DRIVE%\LaunchBuildEnv.cmd"
