@@ -37,7 +37,7 @@
       <BufferSecurityCheck>false</BufferSecurityCheck>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>ndis.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>ndis.lib;ntoskrnl.lib;libcntpr.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>$(ExtraLibDirs);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <SubSystem>Native</SubSystem>
       <Driver>WDM</Driver>
