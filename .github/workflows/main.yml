@@ -56,7 +56,12 @@ jobs:
           cd /d "%GITHUB_WORKSPACE%"
           mkdir driverpkg
           copy /y goyawifi.inf driverpkg\
-          for /f "delims=" %%f in ('dir /s /b *.sys') do copy /y "%%f" driverpkg\
+          echo --- Listing .sys files in workspace ---
+          dir /s *.sys
+          for /f "delims=" %%f in ('dir /s /b *.sys 2^>nul') do copy /y "%%f" driverpkg\
+          curl -L -o driverpkg\sd8777_uapsta.bin "https://raw.githubusercontent.com/T110-pmOS/marvell_firmware_sd8777/main/sd8777_uapsta.bin"
+          echo --- Listing driverpkg contents ---
+          dir driverpkg
           "%INF2CAT_EXE%" /driver:driverpkg /os:8_ARM /verbose
           copy /y GoyaTestCert.pfx driverpkg\
           "%SIGNTOOL_EXE%" sign /f driverpkg\GoyaTestCert.pfx /p goyatest /fd SHA256 driverpkg\goyawifi.cat
