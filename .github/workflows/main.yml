@@ -32,6 +32,7 @@ jobs:
           call "%EWDK_DRIVE%\LaunchBuildEnv.cmd"
           for /f "delims=" %%i in ('dir /s /b "%EWDK_DRIVE%\MSBuild.exe" 2^>nul') do set MSBUILD_EXE=%%i
           echo Found MSBuild at: %MSBUILD_EXE%
+          dir /s /b "%EWDK_DRIVE%\ndis.h"
           cd /d "%GITHUB_WORKSPACE%"
           "%MSBUILD_EXE%" goyawifi.vcxproj /p:Configuration=Release /p:Platform=ARM /p:VCTargetsPath="%EWDK_DRIVE%\Program Files\Microsoft Visual Studio\2022\BuildTools\MSBuild\Microsoft\VC\v170\\" /p:VCInstallDir="%EWDK_DRIVE%\Program Files\Microsoft Visual Studio\2022\BuildTools\VC\\" /p:VCToolsInstallDir="%EWDK_DRIVE%\Program Files\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.31.31103\\" /p:ExtraIncludeDirs="%EWDK_DRIVE%\Program Files (x86)\Windows Kits\10\Include\10.0.22621.0\km;%EWDK_DRIVE%\Program Files (x86)\Windows Kits\10\Include\10.0.22621.0\shared"
           dir /s *.sys
