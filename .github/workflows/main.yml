@@ -15,9 +15,9 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Download EWDK ISO
-        shell: pwsh
+        shell: cmd
         run: |
-          Invoke-WebRequest -Uri $env:EWDK_ISO_URL -OutFile ewdk.iso
+          curl -L -o ewdk.iso "%EWDK_ISO_URL%"
 
       - name: Mount EWDK ISO
         shell: pwsh
@@ -34,6 +34,7 @@ jobs:
           echo Found MSBuild at: %MSBUILD_EXE%
           cd /d "%GITHUB_WORKSPACE%"
           "%MSBUILD_EXE%" goyawifi.vcxproj /p:Configuration=Release /p:Platform=ARM /p:VCTargetsPath="%EWDK_DRIVE%\Program Files\Microsoft Visual Studio\2022\BuildTools\MSBuild\Microsoft\VC\v170\\"
+          dir /s *.sys
 
       - name: Generate test certificate
         shell: pwsh
