@@ -34,9 +34,10 @@
     <ClCompile>
       <AdditionalIncludeDirectories>.;$(ExtraIncludeDirs);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>_ARM_;ARM;_WIN32_WINNT=0x0602;WINNT=1;NTDDI_VERSION=0x06020000;NDIS630_MINIPORT=1;NDIS_MINIPORT_DRIVER=1;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>ndis.lib;BufferOverflowK.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>ndis.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>$(ExtraLibDirs);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <SubSystem>Native</SubSystem>
       <Driver>WDM</Driver>
