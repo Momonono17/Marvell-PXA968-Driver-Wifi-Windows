@@ -54,15 +54,19 @@ jobs:
           for /f "delims=" %%i in ('dir /s /b "%EWDK_DRIVE%\inf2cat.exe" 2^>nul') do set INF2CAT_EXE=%%i
           for /f "delims=" %%i in ('dir /s /b "%EWDK_DRIVE%\signtool.exe" 2^>nul') do set SIGNTOOL_EXE=%%i
           cd /d "%GITHUB_WORKSPACE%"
-          "%INF2CAT_EXE%" /driver:. /os:8_ARM /verbose
-          "%SIGNTOOL_EXE%" sign /f GoyaTestCert.pfx /p goyatest /fd SHA256 goyawifi.cat
+          mkdir driverpkg
+          copy /y goyawifi.inf driverpkg\
+          for /f "delims=" %%f in ('dir /s /b *.sys') do copy /y "%%f" driverpkg\
+          "%INF2CAT_EXE%" /driver:driverpkg /os:8_ARM /verbose
+          copy /y GoyaTestCert.pfx driverpkg\
+          "%SIGNTOOL_EXE%" sign /f driverpkg\GoyaTestCert.pfx /p goyatest /fd SHA256 driverpkg\goyawifi.cat
 
       - name: Upload driver artifacts
         uses: actions/upload-artifact@v4
         with:
           name: goyawifi-driver
           path: |
-            **/*.sys
-            **/*.cat
+            driverpkg\*.sys
+            driverpkg\*.cat
+            driverpkg\*.inf
             GoyaTestCert.cer
-            goyawifi.inf
